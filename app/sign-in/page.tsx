@@ -7,10 +7,40 @@ import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useState } from "react";
 import  {Eye, EyeOff} from "lucide-react";
+import { signIn } from "@/lib/auth/auth-client";
+import { useRouter } from "next/navigation";
 
 
 export default function SignIn(){
     const [showPassword, setShowPassword] = useState(false);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const router = useRouter();
+
+    async function handleSubmit(e: React.FormEvent){
+        e.preventDefault();
+        setError("");
+        setLoading(true);
+
+        try{
+            const result = await signIn.email({
+                email,
+                password,
+            })
+            if(result.error){
+                setError(result.error.message ?? "Failed to sign in")
+            }
+            else{
+                router.push("/dashboard");
+            }
+        }catch(err){
+            setError("An Unexpected Error Occurred!")
+        }finally{
+            setLoading(false);
+        }
+    }
     return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
         <Card  className="w-full max-w-md border-gray-200 shadow-lg">
@@ -20,17 +50,10 @@ export default function SignIn(){
                     Enter your credentials to sign in
                 </CardDescription>
             </CardHeader>
-            <form className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name" className="text-gray-600">Name</Label>
-                        <Input 
-                            className="border-gray-300 focus:border-primary focus:ring-primary" 
-                            type="text" 
-                            id="name" placeholder="Gemechis" 
-                            required 
-                        />
-                    </div>
+                    {error &&
+                    <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">{error}</div>}
                     <div className="space-y-2">
                         <Label className="text-grey-700" htmlFor="email">Email</Label>
                         <Input 
@@ -38,6 +61,7 @@ export default function SignIn(){
                             type="email" 
                             id="email" 
                             placeholder="example@gmail.com" required 
+                            onChange={(e)=>setEmail(e.target.value)}
                         />
                     </div>
                     <div className="space-y-2">
@@ -49,6 +73,7 @@ export default function SignIn(){
                             id="password"
                             required
                             minLength={8}
+                            onChange={(e)=>setPassword(e.target.value)}
                             />
 
                             <button
@@ -62,8 +87,8 @@ export default function SignIn(){
                     </div>
                 </CardContent>
                 <CardFooter className="flex flex-col space-y-4">
-                    <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
-                        Sign In
+                    <Button disabled={loading} type="submit" className="w-full bg-primary hover:bg-primary/90">
+                        {loading ? "Signing in" : "Sign in"}
                     </Button>
                     <p className="text-center text-sm text-grey-600">
                         Don't have an account?{" "}
