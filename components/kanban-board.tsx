@@ -1,0 +1,86 @@
+"use client"
+import { Board, Column } from "@/lib/models/models.types"
+import { Award, Calendar, CheckCircle2, Mic, MoreVertical, Trash2, XCircle } from "lucide-react";
+import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import CreateJobApplicationDialog from "./create-job-dialog";
+import column from "@/lib/models/column";
+
+interface KanbanBoardProps{
+    board:Board;
+}
+
+interface ConfigCol {
+    color: string;
+    icon: React.ReactNode;
+}
+
+const COLUMN_CONFIG: Array<{color: string, icon:React.ReactNode}>=[
+    {
+        color: "bg-cyan-500",
+        icon: <Calendar className="h-4 w-4" />
+    },
+    {
+        color: "bg-purple-500",
+        icon: <CheckCircle2 className="h-4 w-4" />,
+    },
+    {
+        color: "bg-green-500",
+        icon: <Mic className="h-4 w-4"/>,
+    },
+    {
+        color: "bg-yellow-500",
+        icon: <Award className="h-4 w-4" />,
+    },
+    {
+        color: "bg-red-500",
+        icon: <XCircle className="h-4 w-4" />,
+    }
+
+]
+
+function DropableColumn({columns,config,boardId}:{columns: Column; config: ConfigCol; boardId: string}){
+    return( 
+        <Card className="min-w-[300px] fex-shrink-0 shadow-md p-0">
+            <CardHeader className={`${config.color} text-white rounded-t-lg pb-3 pt-3`} >
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        {config.icon}
+                        <CardTitle className="text-white text-base font-semibold">{columns.name}</CardTitle>
+                    </div>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>
+                            <Button variant="ghost" size="icon"><MoreVertical className="h-6 w-4"/></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem className="text-destructive"><Trash2 className="mr-2 h-4 w-4" />Delete column</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-2 pt-4 bg-gray-50/50 min-h-[400px] rounded-b-lg">
+                <CreateJobApplicationDialog boardId={boardId} columnId={columns._id}/>
+            </CardContent>
+        </Card>
+    )
+}
+export default function KanbanBoard({board}: KanbanBoardProps){
+    const columns = board.columns;
+    return( 
+        <>
+            <div>
+                <div>
+                    {columns.map((col, key) => {
+                        const config = COLUMN_CONFIG[key] || {
+                            color: "bg-gray-500",
+                            icon: <Calendar className="h-4 w-4"/>
+                        };
+                        return <DropableColumn columns={col} config={config} boardId={board._id} />
+                    })}
+                </div>
+            </div>
+        </>
+    )
+}   
